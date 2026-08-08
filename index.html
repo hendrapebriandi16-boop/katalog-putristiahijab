@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Putristia Hijab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fdf8f6',
+                            100: '#f2e8e5',
+                            200: '#eaddd7',
+                            300: '#e0cec7',
+                            400: '#d2bab0',
+                            500: '#a37c68',
+                            600: '#8c6b59',
+                            700: '#6b5143',
+                            800: '#4a382e',
+                            900: '#291f1a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fdf8f6;
+            color: #291f1a;
+        }
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fdf8f6; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d2bab0; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a37c68; 
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center text-white font-serif font-bold text-xl">
+                        PH
+                    </div>
+                    <div>
+                        <h1 class="font-serif font-bold text-2xl text-brand-800 tracking-wide">PUTRISTIA HIJAB</h1>
+                        <p class="text-xs text-brand-500 uppercase tracking-widest font-medium">Modesty In Luxury</p>
+                    </div>
+                </div>
+                <div class="hidden sm:flex items-center">
+                    <button id="cartBtnHeader" class="relative p-2 text-brand-700 hover:text-brand-500 transition-colors">
+                        <i class="fas fa-shopping-bag text-2xl"></i>
+                        <span id="cartCountHeader" class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-2 space-y-6">
+                
+                <div class="flex justify-between items-end border-b border-brand-200 pb-3">
+                    <h2 class="font-serif text-2xl font-semibold text-brand-800">Koleksi Abaya</h2>
+                    
+                    <select id="categoryFilter" class="bg-white border border-brand-300 text-brand-700 text-sm rounded-md focus:ring-brand-500 focus:border-brand-500 block p-2">
+                        <option value="all">Semua Koleksi</option>
+                        <option value="luxury">Luxury Abaya</option>
+                        <option value="daily">Daily Abaya</option>
+                        <option value="set">Set Tunik Abaya</option>
+                    </select>
+                </div>
+
+                <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- Produk akan dirender oleh JS -->
+                </div>
+            </div>
+
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-md border border-brand-100 overflow-hidden sticky top-28">
+                    
+                    <div class="bg-brand-50 px-6 py-4 border-b border-brand-200 flex justify-between items-center">
+                        <h3 class="font-serif font-semibold text-lg text-brand-800">
+                            <i class="fas fa-shopping-cart mr-2 text-brand-500"></i> Keranjang Belanja
+                        </h3>
+                        <span id="cartTotalItems" class="text-sm bg-brand-500 text-white px-2 py-1 rounded-full">0 Item</span>
+                    </div>
+
+                    <div id="cartItemsList" class="p-6 max-h-60 overflow-y-auto space-y-4">
+                        <!-- Item keranjang dimasukkan di sini -->
+                    </div>
+
+                    <div class="bg-gray-50 p-6 border-t border-brand-100">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600 text-sm">Subtotal</span>
+                            <span id="subtotalAmount" class="font-medium text-brand-800">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-gray-600 text-sm">Ongkos Kirim</span>
+                            <span class="text-xs text-gray-500 italic">(Dihitung admin nanti)</span>
+                        </div>
+                        <div class="flex justify-between items-center pt-3 border-t border-gray-200">
+                            <span class="font-bold text-gray-800">Total Perkiraan</span>
+                            <span id="totalAmount" class="font-bold text-brand-600 text-lg">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border-t border-brand-200 bg-white">
+                        <h4 class="font-medium text-brand-800 mb-4 text-sm uppercase tracking-wide">Data Pengiriman</h4>
+                        
+                        <form id="orderForm" class="space-y-4">
+                            <div>
+                                <label for="customerName" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap *</label>
+                                <input type="text" id="customerName" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                            </div>
+                            
+                            <div>
+                                <label for="customerPhone" class="block text-sm font-medium text-gray-700 mb-1">No. WhatsApp *</label>
+                                <div class="flex">
+                                    <span class="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm">
+                                        +62
+                                    </span>
+                                    <input type="tel" id="customerPhone" required placeholder="81234567890" class="flex-1 block w-full px-3 py-2 border border-gray-300 rounded-none rounded-r-md focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label for="customerAddress" class="block text-sm font-medium text-gray-700 mb-1">Alamat Lengkap *</label>
+                                <textarea id="customerAddress" required rows="3" placeholder="Jalan, RT/RW, Desa/Kelurahan, Kecamatan, Kota/Kabupaten, Kode Pos" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 text-sm"></textarea>
+                            </div>
+
+                            <div>
+                                <label for="orderNotes" class="block text-sm font-medium text-gray-700 mb-1">Catatan Tambahan (Opsional)</label>
+                                <input type="text" id="orderNotes" placeholder="Misal: Patokan rumah, ukuran khusus..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                            </div>
+
+                            <button type="submit" id="submitOrderBtn" disabled class="w-full mt-4 bg-brand-500 hover:bg-brand-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-3 px-4 rounded-md transition-colors flex justify-center items-center shadow-md">
+                                <i class="fab fa-whatsapp mr-2 text-lg"></i>
+                                Kirim Order via WhatsApp
+                            </button>
+                            <p class="text-xs text-center text-gray-500 mt-2">
+                                Pembayaran dilakukan setelah order dikonfirmasi admin.
+                            </p>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-brand-900 text-brand-200 py-8 border-t-4 border-brand-500 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <h3 class="font-serif font-bold text-xl text-white mb-1">PUTRISTIA HIJAB</h3>
+                <p class="text-sm text-brand-300">Modesty In Luxury</p>
+            </div>
+            <div class="flex space-x-4">
+                <a href="#" class="w-10 h-10 rounded-full bg-brand-800 flex items-center justify-center hover:bg-brand-700 hover:text-white transition-colors">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="#" class="w-10 h-10 rounded-full bg-brand-800 flex items-center justify-center hover:bg-brand-700 hover:text-white transition-colors">
+                    <i class="fab fa-tiktok"></i>
+                </a>
+            </div>
+            <div class="text-sm text-brand-400">
+                &copy; <span id="currentYear"></span> Putristia Hijab.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Success -->
+    <div id="successModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm px-4">
+        <div class="bg-white rounded-xl shadow-2xl p-8 max-w-sm w-full text-center transform transition-all">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-3xl text-green-500"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-gray-800 mb-2">Order Siap Dikirim!</h3>
+            <p class="text-gray-600 mb-6 text-sm">Pesanan tersimpan di sistem dan Anda akan dialihkan ke WhatsApp Admin.</p>
+            <button id="closeModalBtn" class="bg-brand-500 hover:bg-brand-600 text-white font-medium py-2 px-6 rounded-md transition-colors w-full">
+                Tutup & Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal untuk Lihat Gambar Full -->
+    <div id="imageModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black bg-opacity-80 backdrop-blur-sm px-4" onclick="closeImageModal()">
+        <button class="absolute top-4 right-4 text-white hover:text-brand-300 text-3xl z-50">
+            <i class="fas fa-times"></i>
+        </button>
+        <img id="modalImage" class="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl" src="" alt="Product Preview">
+    </div>
+
+    <script>
+        // =========================================================================
+        // IMPORTANT: GANTI URL DI BAWAH INI DENGAN URL DEPLOYMENT GOOGLE APPS SCRIPT ANDA
+        // =========================================================================
+        var GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbym-Z47UoPvSj0szd1lLMf7hPEC2oBLuN_E7qhRQvduUgWvmlFucwdaCLxDZ9RBLMLC/exec";
+        
+        var ADMIN_WA_NUMBER = "6287705558724";
+
+        var products = [
+            {
+                id: 'A001',
+                name: 'SHAZYRA ABAYA',
+                category: 'luxury',
+                price: 349000,
+                image: 'https://i.ibb.co.com/7xgKmrrk/Whats-App-Image-2026-08-06-at-11-34-43.jpg',
+                description: `Satu set sudah termasuk:
+*  Abaya basicc (inner)
+* Outer (luxury ) lepas pasang
+* Belt ( ciri khas putristia ) lepas pasang
+* Pasmina 200x75 
+* Free cadar ( selama persediaan ada )
+
+Bahan/matterial :
+- abaya basic/inner : MARINA ANTI UV ADEM 
+- Outer : ceruty baby doll jatuh flowly
+- Pasmina cadar
+
+Sistem PO :
+DP Rp 150.000 (sisanya bisa dicicil sampai sebelum pengiriman)
+
+Periode OPEN PO :
+1 AGUSTUS – 15 AGUSTUS 2026
+Produksi:  25 AGUSTUS 2026
+Pengiriman :  25 SEPTEMBER 2026
+
+1. Penggunaan 1 abaya bisa di pakai basicc abaya inner nya saja 
+2. Penggunaan 2 bisa di pakai kan outer untuk mempercantik bisa di pakai acara apapaun.
+
+Tanyakan BB dan TB admin untuk rekomendasi size ✨`,
+                colors: ['Black', 'Blue Denim', 'Mahogany'],
+                sizes: ['S', 'M', 'L', 'XL','XXL']
+            },
+            {
+                id: 'A002',
+                name: 'HAYRA ABAYA BY ASHABULKAHFI MUSLIM',
+                category: 'luxury',
+                price: 325000,
+                image: 'https://i.ibb.co.com/FbtFQKWn/hayra-abaya.jpg',
+                description: `1 Set = 4 Item + Free Cadar — Bisa dilepas-pasang, 2 look dalam 1 abaya
+Isi paket:
+* Abaya/Inner: Ceruty baby doll, adem & jatuh 
+• Outer Luxury: Lepas-pasang, flowly, auto mewah 
+•  bikin ramping 
+• Pasmina 200x75: Ceruty baby doll, nutup dada 
+• Free Cadar: Selama stok ada 
+
+Sistem PO  
+DP 150k ( sisa nya bisa di cicil sampai sebelum pengiriman )
+
+PERIODE OPEN PO: 
+10 - 25 JULI 2026 ( tutup PO 25 JULI ) 
+
+Produksian : 25 JULI 2026
+Pengiriman serentak : 10 - 15  AGUST2026
+
+Material/bahan Full Ceruty Baby Doll:
+Inner, outer, pasmina + cadar semua pakai ceruty baby doll — ringan, ga nerawang, flowly dipakai seharian
+
+Cara Pakai  
+1. Casual Daily: Pakai inner abaya aja.  wudhu friendly. 
+2. Formal/Condangan:  elegan buat acara apapun. 
+Sizing  
+Biar pas, chat admin ya. Kasih tau BB & TB kamu buat rekomendasi size terbaik.
+
+Mau order/list warna favorit`,
+                colors: ['Hitam', 'Mahogany', 'Dusty Pink', 'Denim', 'Burgundy', 'Putih/Bw', 'Abu'],
+                sizes: ['S', 'M', 'L', 'XL', 'XXL']
+            },
+            {
+                id: 'A003',
+                name: 'ONE SET ZILLA (SET TUNIK KHIBAN)',
+                category: 'set',
+                price: 259000,
+                image: 'https://i.ibb.co.com/ch1fWg2M/2.jpg',
+                description: `Satu set sudah termasuk:
+*  SET ROK TUNIK (busui frendly)
+* HIJAB KHIBAN
+
+Sistem PO :
+DP Rp 100.000 (sisanya bisa dicicil sampai sebelum pengiriman) 
+
+Periode OPEN PO BATCH 2 :
+5 - 16 JULI 2026
+
+Pengiriman serentak : 1 - 5 AGUSTUS 2026
+
+Bahan/matterial :
+- set rok tunik : marina anti uv
+- khiban ( tanpa cadar ) : ceruty baby doll jatuh flowly
+- request pakai cadar nambah 10k
+
+1. Penggunaan set rok tunik cocok untuk yang suka pakai basicc simple namun tetap dengan model design tunik yang cantik dengan variasi tangan tali, bahan adem dingin dan jatuh
+2. Penggunaan 2 tunik nya bisa di pakai kan mix anda match rok apapun cantik atau pakai jeans  
+
+Tanyakan BB dan TB admin untuk rekomendasi size ✨OPEN PO ONE SET ZILLA ( SET TUNIK KHIBAN)`,
+                colors: ['Black - Black', 'Mahogany - Mahogany'],
+                sizes: ['All Size Fit to M', 'ALL Size Fit to XXL']
+            },
+            {
+                id: 'A004',
+                name: 'SEZHAYLA ABAYA ( SEZHA ABAYA)',
+                category: 'luxury',
+                price: 345000,
+                image: 'https://i.ibb.co.com/yFp5V3Xf/sezha.jpg',
+                description: `Sezhayla bukan hanya tentang pakaian, tapi tentang langkah kecil menuju kebaikan.
+Dan insyaAllah, setiap pembelian Sezhayla Abaya termasuk program donasi yang akan disalurkan melalui yayasan THA Jabar yang di kenal pemberdayaan dan sosial nya terpercaya.
+
+Satu set sudah termasuk:
+*  Abaya basicc (inner)
+* Outer (luxury ) lepas pasang
+* Belt ( ciri khas putristia ) lepas pasang
+* Pasmina 200x75 
+* Free cadar ( selama persediaan ada )
+
+Sistem PO :
+DP Rp 150.000 (sisanya bisa dicicil sampai sebelum pengiriman) 
+
+Periode OPEN PO :
+1 MEI  – 15 MEI 2026
+
+Produksi: 20 MEI
+Pengiriman :  15 JUNI 2026
+
+Bahan/matterial :
+- abaya basic/inner : sabrina anti uv premium lembut adem jatuh 
+- Outer : ceruty baby doll jatuh flowly
+- Pasmina cadar`,
+                colors: ['Black Onyx', 'Chocoa', 'Rosewood', 'Sandstone grey(kosong)'],
+                sizes: ['S', 'M', 'L', 'XL', 'XXL']
+            },
+            {
+                id: 'A005',
+                name: 'SHAYLA ABAYA',
+                category: 'daily',
+                price: 320000,
+                image: 'https://i.ibb.co.com/HT35t9qy/shayla2.jpg',
+                description: `Satu set sudah termasuk:
+*  Abaya (inner)
+* Outer (luxury ) lepas pasang
+* Belt ( ciri khas putristia ) lepas pasang
+* Pasmina 200x75 
+* Free cadar ( selama persediaan ada )
+
+Sistem PO :
+DP Rp 150.000 (sisanya bisa dicicil sampai sebelum pengiriman)
+
+Bahan/matterial :
+- abaya/inner : ceruty baby doll
+- Outer : ceruty baby doll jatuh flowly
+- Pasmina cadar : ceruty baby doll
+
+1. Penggunaan 1 abaya bisa di pakai basicc abaya inner nya saja dengan variasi tangan kancing simple cocok 
+2. Penggunaan 2 bisa di pakai kan outer untuk mempercantik bisa di pakai acara apapaun.
+
+Tanyakan BB dan TB admin untuk rekomendasi size ✨`,
+                colors: ['Black', 'Mahogany', 'Denim', 'Putih', 'Burgundy', 'Olive'],
+                sizes: ['S', 'M', 'L', 'XXL']
+            },
+			{
+                id: 'A006',
+                name: 'ZHANISA ABAYA',
+                category: 'luxury',
+                price: 310000,
+                image: 'https://i.ibb.co.com/cX2vf8yy/zhanisa.jpg',
+                description: `Satu set sudah termasuk:
+*  Abaya basicc (inner)
+* Outer (luxury ) lepas pasang
+* Belt ( ciri khas putristia ) lepas pasang
+* Pasmina 200x75 
+* Free cadar ( selama persediaan ada )
+
+Sistem PO :
+DP Rp 150.000 (sisanya bisa dicicil sampai sebelum pengiriman)
+
+Bahan/matterial :
+- abaya basic/inner : SILK VELVET BAHAN JATUH DAN MENGKILAP
+- Outer : ceruty baby doll jatuh flowly
+- Pasmina cadar
+
+1. Penggunaan 1 abaya bisa di pakai basicc abaya inner nya saja 
+2. Penggunaan 2 bisa di pakai kan outer untuk mempercantik bisa di pakai acara apapaun.
+
+Tanyakan BB dan TB admin untuk rekomendasi size ✨`,
+                colors: ['Black', 'Sage', 'Mahogany'],
+                sizes: ['S', 'M', 'L', 'XXL']
+            }
+        ];
+
+        var cart = [];
+        var currentFilter = 'all';
+
+        function formatRupiah(angka) {
+            return 'Rp ' + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        window.toggleDesc = function(productId, btnElement) {
+            var descElement = document.getElementById('desc-' + productId);
+            if (!descElement) return;
+
+            if (descElement.classList.contains('line-clamp-2')) {
+                descElement.classList.remove('line-clamp-2');
+                btnElement.innerHTML = 'Tutup Deskripsi';
+            } else {
+                descElement.classList.add('line-clamp-2');
+                btnElement.innerHTML = 'Baca Selengkapnya';
+            }
+        };
+
+        // Fungsi Membuka Modal Gambar
+        window.openImageModal = function(imgUrl) {
+            var modal = document.getElementById('imageModal');
+            var modalImg = document.getElementById('modalImage');
+            if (modal && modalImg) {
+                modalImg.src = imgUrl;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        };
+
+        // Fungsi Menutup Modal Gambar
+        window.closeImageModal = function() {
+            var modal = document.getElementById('imageModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.getElementById('modalImage').src = ''; // reset src
+            }
+        };
+
+        window.renderProducts = function() {
+            var productGrid = document.getElementById('productGrid');
+            if (!productGrid) return;
+            
+            try {
+                productGrid.innerHTML = '';
+                
+                var filteredProducts = currentFilter === 'all' 
+                    ? products 
+                    : products.filter(function(p) { return p.category === currentFilter; });
+
+                if(filteredProducts.length === 0) {
+                     productGrid.innerHTML = '<p class="col-span-full text-center text-gray-500 py-8">Tidak ada produk dalam kategori ini.</p>';
+                     return;
+                }
+
+                var htmlContent = '';
+
+                for(var i = 0; i < filteredProducts.length; i++) {
+                    var product = filteredProducts[i];
+                    
+                    var colorOptions = '';
+                    for(var j = 0; j < product.colors.length; j++) {
+                        colorOptions += '<option value="' + product.colors[j] + '">' + product.colors[j] + '</option>';
+                    }
+                    
+                    var sizeOptions = '';
+                    for(var k = 0; k < product.sizes.length; k++) {
+                        sizeOptions += '<option value="' + product.sizes[k] + '">' + product.sizes[k] + '</option>';
+                    }
+
+                    var labelKat = product.category === 'luxury' ? 'Luxury' : (product.category === 'set' ? 'Set' : 'Daily');
+
+                    // BAGIAN YANG DIUBAH: Menambahkan efek hover, ikon zoom, dan trigger modal di gambar
+                    htmlContent += '<div class="product-card bg-white rounded-xl shadow-sm border border-brand-100 overflow-hidden flex flex-col">' +
+                        '<div class="relative pt-[125%] cursor-pointer group overflow-hidden" onclick="window.openImageModal(\'' + product.image + '\')">' +
+                            '<img src="' + product.image + '" alt="' + product.name + '" class="absolute top-0 left-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">' +
+                            '<div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">' +
+                                '<i class="fas fa-search-plus text-white text-3xl drop-shadow-md"></i>' +
+                            '</div>' +
+                            '<div class="absolute top-2 right-2 bg-white/90 backdrop-blur text-brand-800 text-xs font-bold px-2 py-1 rounded shadow-sm z-10">' + labelKat + '</div>' +
+                        '</div>' +
+                        '<div class="p-4 flex-grow flex flex-col">' +
+                            '<h3 class="font-serif font-bold text-lg text-gray-800 mb-1">' + product.name + '</h3>' +
+                            '<p class="text-brand-600 font-semibold mb-2">' + formatRupiah(product.price) + '</p>' +
+                            '<div class="mb-4 flex-grow">' +
+							'<p id="desc-' + product.id + '" class="text-xs text-gray-500 line-clamp-2 transition-all duration-300 whitespace-pre-line">' + product.description + '</p>' +
+							'<button onclick="window.toggleDesc(\'' + product.id + '\', this)" class="text-brand-500 hover:text-brand-700 text-[10px] font-medium mt-1 focus:outline-none">Baca Selengkapnya</button>' +
+						'</div>' +
+                            '<div class="grid grid-cols-2 gap-2 mb-4">' +
+                                '<div>' +
+                                    '<label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1">Warna</label>' +
+                                    '<select id="color-' + product.id + '" class="w-full text-sm border-gray-300 rounded focus:ring-brand-500 focus:border-brand-500 p-1 bg-gray-50">' +
+                                        colorOptions +
+                                    '</select>' +
+                                '</div>' +
+                                '<div>' +
+                                    '<label class="text-[10px] text-gray-500 uppercase tracking-wider block mb-1">Ukuran</label>' +
+                                    '<select id="size-' + product.id + '" class="w-full text-sm border-gray-300 rounded focus:ring-brand-500 focus:border-brand-500 p-1 bg-gray-50">' +
+                                        sizeOptions +
+                                    '</select>' +
+                                '</div>' +
+                            '</div>' +
+                            '<button onclick="window.addToCart(\'' + product.id + '\', this)" class="w-full bg-white border border-brand-500 text-brand-600 hover:bg-brand-50 hover:text-brand-700 font-medium py-2 rounded transition-colors flex justify-center items-center">' +
+                                '<i class="fas fa-cart-plus mr-2"></i> Tambah' +
+                            '</button>' +
+                        '</div>' +
+                    '</div>';
+                }
+                
+                productGrid.innerHTML = htmlContent;
+                
+            } catch (err) {
+                productGrid.innerHTML = '<div class="col-span-full p-4 bg-red-100 text-red-700">Error: ' + err.message + '</div>';
+            }
+        };
+
+        window.addToCart = function(productId, btnElement) {
+            var product = null;
+            for(var i=0; i<products.length; i++) {
+                if(products[i].id === productId) {
+                    product = products[i];
+                    break;
+                }
+            }
+            if (!product) return;
+
+            var colorSelect = document.getElementById('color-' + productId);
+            var sizeSelect = document.getElementById('size-' + productId);
+            
+            var selectedColor = colorSelect ? colorSelect.value : product.colors[0];
+            var selectedSize = sizeSelect ? sizeSelect.value : product.sizes[0];
+
+            var existingItemIndex = -1;
+            for(var j=0; j<cart.length; j++) {
+                if(cart[j].id === productId && cart[j].color === selectedColor && cart[j].size === selectedSize) {
+                    existingItemIndex = j;
+                    break;
+                }
+            }
+
+            if (existingItemIndex > -1) {
+                cart[existingItemIndex].qty += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    color: selectedColor,
+                    size: selectedSize,
+                    qty: 1
+                });
+            }
+
+            window.renderCart();
+            
+            if (btnElement) {
+                var originalText = btnElement.innerHTML;
+                btnElement.innerHTML = '<i class="fas fa-check text-green-500"></i> Ditambahkan';
+                btnElement.classList.add('border-green-500');
+                setTimeout(function() {
+                    btnElement.innerHTML = originalText;
+                    btnElement.classList.remove('border-green-500');
+                }, 1000);
+            }
+        };
+
+        window.changeQty = function(index, delta) {
+            if (cart[index]) {
+                cart[index].qty += delta;
+                if (cart[index].qty <= 0) {
+                    cart.splice(index, 1);
+                }
+                window.renderCart();
+            }
+        };
+
+        window.removeItem = function(index) {
+            cart.splice(index, 1);
+            window.renderCart();
+        };
+
+        function updateTotals(subtotal) {
+            var subEl = document.getElementById('subtotalAmount');
+            var totEl = document.getElementById('totalAmount');
+            if (subEl) subEl.textContent = formatRupiah(subtotal);
+            if (totEl) totEl.textContent = formatRupiah(subtotal); 
+        }
+
+        function updateBadge(count) {
+            var countText = count > 99 ? '99+' : count;
+            var cartTotalItems = document.getElementById('cartTotalItems');
+            if (cartTotalItems) cartTotalItems.textContent = count + ' Item';
+            
+            var cartCountHeader = document.getElementById('cartCountHeader');
+            if (cartCountHeader) {
+                cartCountHeader.textContent = countText;
+                if(count > 0) {
+                    cartCountHeader.classList.remove('hidden');
+                    cartCountHeader.classList.add('flex');
+                } else {
+                    cartCountHeader.classList.add('hidden');
+                    cartCountHeader.classList.remove('flex');
+                }
+            }
+        }
+
+        window.renderCart = function() {
+            var cartItemsList = document.getElementById('cartItemsList');
+            var submitOrderBtn = document.getElementById('submitOrderBtn');
+            if (!cartItemsList) return;
+
+            if (cart.length === 0) {
+                cartItemsList.innerHTML = '<div class="text-center text-gray-400 py-6">' +
+                    '<i class="fas fa-box-open text-4xl mb-3 opacity-30"></i>' +
+                    '<p class="text-sm">Keranjang Anda masih kosong.</p>' +
+                    '<p class="text-xs mt-1">Silakan pilih produk di samping.</p>' +
+                '</div>';
+                if (submitOrderBtn) submitOrderBtn.disabled = true;
+                updateTotals(0);
+                updateBadge(0);
+                return;
+            }
+
+            var cartHtml = '';
+            var subtotal = 0;
+            var totalItems = 0;
+
+            for (var i = 0; i < cart.length; i++) {
+                var item = cart[i];
+                var itemTotal = item.price * item.qty;
+                subtotal += itemTotal;
+                totalItems += item.qty;
+
+                cartHtml += '<div class="flex items-start py-3 border-b border-gray-100 last:border-0">' +
+                    '<div class="h-16 w-12 flex-shrink-0 overflow-hidden rounded border border-gray-200">' +
+                        '<img src="' + item.image + '" alt="' + item.name + '" class="h-full w-full object-cover">' +
+                    '</div>' +
+                    '<div class="ml-3 flex-1 flex flex-col justify-between h-full">' +
+                        '<div>' +
+                            '<div class="flex justify-between text-sm font-medium text-gray-900">' +
+                                '<h3 class="line-clamp-1">' + item.name + '</h3>' +
+                                '<button type="button" onclick="window.removeItem(' + i + ')" class="text-gray-400 hover:text-red-500 ml-2">' +
+                                    '<i class="fas fa-times"></i>' +
+                                '</button>' +
+                            '</div>' +
+                            '<p class="mt-1 text-xs text-gray-500">' + item.color + ' | Ukuran: ' + item.size + '</p>' +
+                        '</div>' +
+                        '<div class="flex items-end justify-between mt-2">' +
+                            '<p class="text-sm font-medium text-brand-600">' + formatRupiah(item.price) + '</p>' +
+                            '<div class="flex items-center border border-gray-300 rounded bg-white">' +
+                                '<button type="button" onclick="window.changeQty(' + i + ', -1)" class="px-2 py-1 text-gray-600 hover:bg-gray-100"><i class="fas fa-minus text-[10px]"></i></button>' +
+                                '<span class="px-2 py-1 text-sm text-gray-800 w-8 text-center font-medium">' + item.qty + '</span>' +
+                                '<button type="button" onclick="window.changeQty(' + i + ', 1)" class="px-2 py-1 text-gray-600 hover:bg-gray-100"><i class="fas fa-plus text-[10px]"></i></button>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }
+
+            cartItemsList.innerHTML = cartHtml;
+            if (submitOrderBtn) submitOrderBtn.disabled = false;
+            updateTotals(subtotal);
+            updateBadge(totalItems);
+        };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            var yearEl = document.getElementById('currentYear');
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+            var categoryFilter = document.getElementById('categoryFilter');
+            if (categoryFilter) {
+                categoryFilter.addEventListener('change', function(e) {
+                    currentFilter = e.target.value;
+                    window.renderProducts();
+                });
+            }
+
+            var orderForm = document.getElementById('orderForm');
+            if (orderForm) {
+                orderForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (cart.length === 0) return;
+
+                    var name = document.getElementById('customerName').value;
+                    var phone = document.getElementById('customerPhone').value;
+                    var address = document.getElementById('customerAddress').value;
+                    var notes = document.getElementById('orderNotes').value;
+
+                    var formattedPhone = phone.trim();
+                    if(formattedPhone.indexOf('0') === 0) {
+                        formattedPhone = formattedPhone.substring(1);
+                    }
+
+                    var total = 0;
+                    for(var i=0; i<cart.length; i++) {
+                        total += (cart[i].price * cart[i].qty);
+                    }
+
+                    var orderData = {
+                        name: name,
+                        phone: formattedPhone,
+                        address: address,
+                        notes: notes,
+                        cart: cart,
+                        total: total
+                    };
+
+                    if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.length > 10) {
+                        fetch(GAS_WEB_APP_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: {
+                                'Content-Type': 'text/plain;charset=utf-8',
+                            },
+                            body: JSON.stringify(orderData)
+                        }).then(function() {
+                            console.log('Order dikirim ke Google Spreadsheet!');
+                        }).catch(function(err) {
+                            console.error('Error saat kirim ke Spreadsheet:', err);
+                        });
+                    }
+
+                    var waMessage = '*ORDER BARU - PUTRISTIA HIJAB*%0A%0A' +
+                                    '*DATA PEMESAN*%0A' +
+                                    'Nama: ' + name + '%0A' +
+                                    'No WA: +62' + formattedPhone + '%0A' +
+                                    'Alamat: ' + address + '%0A';
+                    
+                    if (notes) waMessage += 'Catatan: ' + notes + '%0A';
+                    
+                    waMessage += '%0A*DETAIL PESANAN*%0A';
+                    
+                    for(var j=0; j<cart.length; j++) {
+                        var item = cart[j];
+                        waMessage += (j+1) + '. ' + item.name + '%0A' +
+                                     '   Variasi: ' + item.color + ', Size ' + item.size + '%0A' +
+                                     '   Jumlah: ' + item.qty + ' x Rp ' + item.price.toLocaleString('id-ID') + '%0A';
+                    }
+
+                    waMessage += '%0A*Total Pesanan: Rp ' + total.toLocaleString('id-ID') + '*%0A' +
+                                 '_(Belum termasuk ongkir)_%0A%0A' +
+                                 'Mohon info ongkir dan total pembayarannya min. Terima kasih! 🙏';
+
+                    var waUrl = 'https://api.whatsapp.com/send?phone=' + ADMIN_WA_NUMBER + '&text=' + waMessage;
+
+                    var successModal = document.getElementById('successModal');
+                    if (successModal) {
+                        successModal.classList.remove('hidden');
+                        successModal.classList.add('flex');
+                    }
+                    
+                    setTimeout(function() {
+                        window.open(waUrl, '_blank');
+                    }, 1000);
+                });
+            }
+
+            var closeModalBtn = document.getElementById('closeModalBtn');
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', function() {
+                    var successModal = document.getElementById('successModal');
+                    if (successModal) {
+                        successModal.classList.add('hidden');
+                        successModal.classList.remove('flex');
+                    }
+                    var orderForm = document.getElementById('orderForm');
+                    if (orderForm) orderForm.reset();
+                    cart = [];
+                    window.renderCart();
+                });
+            }
+
+            window.renderProducts();
+            window.renderCart();
+        });
+    </script>
+</body>
+</html>
